@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zettelkasten method</title>
+<meta name="claude:search" content="An interactive three-step walkthrough of Niklas Luhmann's Zettelkasten method. Meeting notes are atomized into numbered note cards (1, 1a, 1a1), people then cross-link cards across branches and watch the web of connections appear, and finally build a keyword index that points to a few entry cards. Looks like a set of Apple Notes style cards on a warm grey ground with navy and bright blue accents.">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#efebe8,#0d1a33);
+  --panel:light-dark(#ffffff,#13254a);
+  --card:light-dark(#ffffff,#172c57);
+  --ink:light-dark(#4a4a4a,#d9dfeb);
+  --muted:light-dark(#86807a,#93a1bd);
+  --head:light-dark(#0a3a8c,#e9eefb);
+  --navy:#00337f;
+  --blue:#3d8bf7;
+  --orange:#ff6a2f;
+  --line:light-dark(#ddd6d0,#2a4170);
+  --code:light-dark(#efebe8,#0f1f40);
+  --shadow:light-dark(0 1px 2px rgba(20,30,60,.06),0 1px 2px rgba(0,0,0,.4));
+  --shadow-up:light-dark(0 14px 34px rgba(10,40,100,.14),0 14px 34px rgba(0,0,0,.5));
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Arial,"Helvetica Neue",Helvetica,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+code,.zid{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line)}
+.top-in{max-width:1280px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--head);font-size:18px;white-space:nowrap}
+.brand svg{width:44px;height:22px}
+.stepnav{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;list-style:none;margin:0;padding:4px;background:var(--bg);border-radius:16px}
+.tab{display:flex;align-items:center;gap:10px;border:0;background:none;padding:6px 14px 6px 6px;border-radius:12px;min-height:44px;text-align:left;color:var(--ink)}
+.tab .ico{width:34px;height:34px;border-radius:9px;background:var(--line);display:grid;place-items:center;flex:none}
+.tab .ico svg{width:22px;height:22px}
+.tab small{display:block;font-size:12px;color:var(--muted);line-height:1.1}
+.tab b{display:block;font-size:15px;line-height:1.2}
+.tab[aria-current=step]{background:var(--panel);box-shadow:var(--shadow)}
+.tab[aria-current=step] .ico{background:var(--navy)}
+.tab[aria-current=step] b{color:var(--head)}
+.navbtn{border:1.5px solid var(--line);background:var(--panel);border-radius:12px;min-height:44px;padding:0 16px;font-weight:700;color:var(--head)}
+.navbtn:disabled{opacity:.35;cursor:default}
+.navbtn.next{background:var(--navy);border-color:var(--navy);color:#fff}
+.tools{display:flex;gap:6px;position:relative}
+.ghost{border:0;background:none;min-height:44px;padding:0 12px;border-radius:10px;color:var(--head);font-weight:700}
+.ghost:hover{background:var(--bg)}
+.menu{position:absolute;right:0;top:48px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-up);padding:6px;display:none;min-width:220px;z-index:30}
+.menu.open{display:block}
+.menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:9px;min-height:40px}
+.menu button:hover{background:var(--bg)}
+.menu .danger{color:var(--orange)}
+
+/* hero */
+main{max-width:1280px;margin:0 auto;padding:0 20px 80px}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start;padding:26px 0 4px}
+.kicker{margin:0 0 6px;color:var(--muted);font-size:15px}
+h1{margin:0;font-size:clamp(34px,5vw,52px);line-height:1.05;color:var(--head);letter-spacing:-.01em}
+.lede{margin:16px 0 0;color:var(--blue);font-size:clamp(19px,2.1vw,24px);line-height:1.3;max-width:640px}
+.dots{width:100%;max-width:460px;justify-self:end}
+.dots svg{width:100%;height:auto;display:block}
+.howto{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:18px 0 22px;padding:0;list-style:none}
+.howto li{display:flex;align-items:center;gap:12px;font-size:15px;line-height:1.3}
+.tile{width:56px;height:56px;border-radius:14px;background:var(--navy);display:grid;place-items:center;flex:none}
+.tile svg{width:34px;height:34px}
+.howto code{white-space:nowrap;background:var(--panel);padding:1px 6px;border-radius:5px;color:var(--head);font-size:14px}
+
+/* toolbar */
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px}
+.seg{display:flex;background:var(--panel);border-radius:12px;padding:4px;box-shadow:var(--shadow)}
+.seg button{border:0;background:none;border-radius:9px;min-height:36px;padding:0 14px;font-weight:700;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.search{flex:1;max-width:320px;min-height:44px;border:1.5px solid var(--line);background:var(--panel);border-radius:12px;padding:0 14px;font-size:16px}
+.count{color:var(--muted);font-size:14px;margin-left:auto}
+.check{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);min-height:44px}
+.check input{width:20px;height:20px;accent-color:var(--navy)}
+.btn{border:0;border-radius:12px;min-height:44px;padding:0 18px;font-weight:700;background:var(--navy);color:#fff}
+.btn.light{background:var(--panel);color:var(--head);border:1.5px solid var(--line)}
+.btn.orange{background:var(--orange)}
+.btn.small{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px}
+
+/* source strip */
+.source{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--panel);border-radius:16px;padding:12px 16px;margin:0 0 18px;box-shadow:var(--shadow)}
+.source .doc{width:40px;height:40px;border-radius:10px;background:var(--bg);display:grid;place-items:center;flex:none}
+.source .doc svg{width:24px;height:24px}
+.source p{margin:0;flex:1;font-size:15px}
+.source b{color:var(--head)}
+
+/* note grid */
+.board{position:relative}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.note{position:relative;display:flex;flex-direction:column;text-align:left;border:0;background:var(--card);border-radius:18px;padding:16px 16px 14px;min-height:196px;box-shadow:var(--shadow);transition:transform .18s,box-shadow .18s;overflow:hidden}
+.note:hover{transform:translateY(-3px);box-shadow:var(--shadow-up)}
+.note.cl::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:var(--cl)}
+.note .row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.zid{display:inline-block;background:var(--code);color:var(--head);border-radius:6px;padding:2px 7px;font-size:14px;font-weight:600;line-height:1.4;white-space:nowrap}
+.from{font-size:12px;color:var(--muted)}
+.tag{margin-left:auto;font-size:11px;font-weight:700;color:#fff;background:var(--blue);border-radius:20px;padding:2px 8px;white-space:nowrap}
+.tag.action{background:var(--orange)}
+.tag.decision{background:var(--navy)}
+.note h3{margin:0 0 6px;font-size:17px;line-height:1.25;color:var(--head)}
+.note p{margin:0;font-size:14px;line-height:1.45;color:var(--ink);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.note .foot{margin-top:auto;padding-top:10px;display:flex;flex-wrap:wrap;gap:5px;font-size:12px;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:7px;padding:1px 6px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;font-weight:600;background:var(--code);color:var(--head)}
+.chip.out{background:var(--blue);color:#fff}
+.note.enter{animation:pop .5s cubic-bezier(.2,.8,.2,1.1) both}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.92)}to{opacity:1;transform:none}}
+.picking .note{outline:2px dashed var(--blue);outline-offset:-2px}
+.picking .note.self{outline-color:var(--orange);opacity:.6}
+.threads{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.threads path{fill:none;stroke-width:3;opacity:.6}
+.threads circle{opacity:.9}
+.hint{position:sticky;top:76px;z-index:15;display:flex;align-items:center;gap:12px;background:var(--navy);color:#fff;border-radius:14px;padding:10px 12px 10px 16px;margin:0 0 14px;box-shadow:var(--shadow-up)}
+.hint p{margin:0;flex:1}
+.hint .zid{background:rgba(255,255,255,.15);color:#fff}
+
+/* tree view */
+.tree{background:var(--panel);border-radius:18px;padding:18px 18px 18px 8px;box-shadow:var(--shadow)}
+.tree ul{list-style:none;margin:0;padding-left:28px;position:relative}
+.tree>ul{padding-left:10px}
+.tree li{position:relative}
+.tree ul ul::before{content:"";position:absolute;left:12px;top:0;bottom:22px;border-left:2px solid var(--line)}
+.tree ul ul>li::before{content:"";position:absolute;left:-16px;top:22px;width:14px;border-top:2px solid var(--line)}
+.tnode{display:flex;align-items:center;gap:10px;border:0;background:none;padding:8px 10px;border-radius:10px;min-height:44px;text-align:left;width:100%}
+.tnode:hover{background:var(--bg)}
+.tnode b{color:var(--head);font-size:15px}
+.tnode span{color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* map */
+.map{background:var(--panel);border-radius:18px;box-shadow:var(--shadow);overflow:auto;max-height:72vh}
+.map svg{display:block}
+.map .n rect{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+.map .n{cursor:pointer}
+.map .n text{font-size:12px;fill:var(--ink)}
+.map .n .i{font-family:ui-monospace,Menlo,monospace;font-weight:700;fill:var(--head)}
+.map .t{fill:none;stroke:var(--line);stroke-width:1.5}
+.map .x{fill:none;stroke-width:2.5;opacity:.85}
+.map.hov .n,.map.hov .x,.map.hov .t{opacity:.15}
+.map.hov .on{opacity:1}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin:10px 0 0}
+.legend i{display:inline-block;width:26px;height:0;border-top:2px solid var(--line);vertical-align:middle;margin-right:6px}
+.legend i.b{border-top:3px solid var(--blue)}
+
+/* empty / import */
+.empty{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px}
+.paper{background:var(--panel);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+.paper h2{margin:0 0 4px;color:var(--head);font-size:22px}
+.paper p{margin:0 0 14px;color:var(--muted);font-size:15px}
+.paper textarea{width:100%;min-height:300px;border:1.5px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);font-size:16px;line-height:1.5;resize:vertical}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.file{position:relative;overflow:hidden}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.side h3{margin:0 0 10px;color:var(--head)}
+.side ol{margin:0;padding-left:20px}
+.side li{margin-bottom:8px}
+.blank{background:var(--panel);border-radius:18px;padding:40px;text-align:center;color:var(--muted);box-shadow:var(--shadow)}
+.blank h2{color:var(--head);margin:0 0 8px}
+
+/* keyword step */
+.kwrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+.sugg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}
+.sugg span{color:var(--muted);font-size:14px;margin-right:4px}
+.sugg button{border:1.5px solid var(--line);background:var(--panel);border-radius:20px;min-height:36px;padding:0 14px;font-size:14px;color:var(--head)}
+.sugg button:hover{border-color:var(--blue)}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.kw{display:flex;flex-direction:column;text-align:left;border:0;background:var(--navy);color:#fff;border-radius:18px;padding:16px;min-height:196px;box-shadow:var(--shadow);transition:transform .18s,box-shadow .18s}
+.kw:hover{transform:translateY(-3px);box-shadow:var(--shadow-up)}
+.kw small{color:#9fc3ff;font-size:12px}
+.kw h3{margin:4px 0 10px;font-size:22px;line-height:1.15}
+.kw p{margin:0;color:#cfe0ff;font-size:14px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.kw .foot{margin-top:auto;padding-top:12px;display:flex;flex-wrap:wrap;gap:5px}
+.kw .chip{background:rgba(255,255,255,.16);color:#fff}
+.kw.add{background:transparent;border:2px dashed var(--line);color:var(--head);align-items:center;justify-content:center;gap:8px;box-shadow:none}
+.kw.add .plus{width:56px;height:56px;border-radius:14px;background:var(--navy);display:grid;place-items:center}
+.kw.add .plus svg{width:30px;height:30px}
+.register{background:var(--panel);border-radius:18px;padding:18px;box-shadow:var(--shadow);position:sticky;top:90px}
+.register h3{margin:0 0 2px;color:var(--head)}
+.register>p{margin:0 0 12px;color:var(--muted);font-size:14px}
+.register ul{list-style:none;margin:0;padding:0}
+.register li button{display:flex;align-items:baseline;gap:6px;width:100%;border:0;background:none;padding:7px 4px;min-height:40px;text-align:left;border-radius:8px}
+.register li button:hover{background:var(--bg)}
+.register .term{font-weight:700;color:var(--head);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
+.register .lead{flex:1;border-bottom:2px dotted var(--line);transform:translateY(-4px);min-width:16px}
+.register .ids{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--ink);white-space:nowrap}
+.meter{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.meter .track{height:10px;border-radius:6px;background:var(--bg);overflow:hidden;margin-top:6px}
+.meter .fill{height:100%;background:var(--blue);border-radius:6px}
+
+/* modal */
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(10,25,60,.42);display:none;align-items:flex-start;justify-content:center;padding:6vh 16px 16px;overflow:auto;backdrop-filter:blur(3px)}
+.overlay.open{display:flex}
+.zcard{position:relative;width:min(720px,100%);background:var(--card);border-radius:22px;box-shadow:0 30px 80px rgba(0,20,60,.35);padding:26px 28px 22px}
+.zcard.anim{animation:zoom .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes zoom{from{opacity:0;transform:scale(.94) translateY(10px)}to{opacity:1;transform:none}}
+.ruled{background-image:repeating-linear-gradient(to bottom,transparent 0 31px,light-dark(rgba(61,139,247,.13),rgba(255,255,255,.06)) 31px 32px);background-position:0 8px}
+.zcard .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.zcard .hd .zid{font-size:20px;padding:3px 10px}
+.zcard .x{margin-left:auto;width:44px;height:44px;border-radius:12px;border:0;background:var(--bg);font-size:22px;line-height:1;color:var(--head)}
+.zcard h2{margin:0 0 8px;font-size:28px;line-height:1.2;color:var(--head);border-radius:8px;padding:2px 4px;margin-left:-4px}
+.zcard .body{font-size:18px;line-height:32px;white-space:pre-wrap;border-radius:8px;padding:0 4px;margin-left:-4px;min-height:32px}
+[contenteditable]:hover{background:light-dark(rgba(61,139,247,.07),rgba(255,255,255,.05))}
+[contenteditable]:focus{outline:2px solid var(--blue);background:var(--card)}
+[contenteditable]:empty::before{content:attr(data-ph);color:var(--muted)}
+.speaker{font-size:14px;color:var(--muted);margin:2px 0 0}
+.sec{margin-top:18px;padding-top:14px;border-top:1.5px solid var(--line)}
+.sec h4{margin:0 0 8px;font-size:13px;color:var(--muted);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.lchip{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:4px 10px 4px 5px;min-height:40px;font-size:14px;color:var(--ink);text-align:left}
+.lchip:hover{border-color:var(--blue)}
+.lchip.kwc{background:var(--navy);color:#fff;border-color:var(--navy)}
+.links{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.links li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--bg);border-radius:12px;padding:6px 6px 6px 10px}
+.links .arrow{font-family:ui-monospace,Menlo,monospace;font-weight:700;color:var(--blue);font-size:18px}
+.links .open{border:0;background:none;padding:0;text-align:left;display:flex;align-items:center;gap:8px;min-height:36px}
+.links .why{grid-column:2/4;border:0;border-bottom:1.5px dashed var(--line);background:transparent;padding:4px 2px;font-size:15px;min-height:36px;margin-top:-6px}
+.links .why:focus{outline:none;border-bottom-color:var(--blue)}
+.rm{border:0;background:none;width:36px;height:36px;border-radius:9px;color:var(--muted);font-size:18px}
+.rm:hover{background:var(--card);color:var(--orange)}
+.writer{position:relative;display:flex;align-items:center;gap:8px;border-bottom:2px solid var(--navy);padding:4px 0}
+.writer .arrow{font-family:ui-monospace,Menlo,monospace;font-weight:700;color:var(--navy);font-size:22px}
+.writer input{flex:1;border:0;background:transparent;font-size:18px;min-height:44px;padding:0 4px;font-family:ui-monospace,Menlo,monospace}
+.writer input:focus{outline:none}
+.ac{position:absolute;left:0;right:0;top:100%;margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-up);padding:6px;z-index:5;display:none;max-height:280px;overflow:auto}
+.ac.open{display:block}
+.ac button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:8px;border-radius:8px;min-height:40px;font-size:15px}
+.ac button:hover,.ac button.act{background:var(--bg)}
+.zfoot{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;align-items:center}
+.zfoot .sp{flex:1}
+.kterm{width:100%;border:0;border-bottom:2px solid var(--line);background:transparent;font-size:30px;font-weight:700;color:var(--head);padding:4px 0;min-height:52px}
+.kterm:focus{outline:none;border-bottom-color:var(--blue)}
+.thought{width:100%;min-height:120px;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg);font-size:17px;line-height:1.5;resize:vertical}
+.thought:focus{outline:none;border-color:var(--blue)}
+.picker{position:relative;margin-top:10px}
+.picker input{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg);font-size:16px}
+.picker input:focus{outline:none;border-color:var(--blue)}
+.trail{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.trail li{display:flex;align-items:center;gap:10px;font-size:15px}
+.trail .d{width:72px;flex:none;font-size:12px;color:var(--muted)}
+.trail .via{color:var(--muted);font-size:13px}
+.dialog{width:min(560px,100%)}
+.dialog h2{font-size:24px}
+.dialog textarea{width:100%;min-height:260px;border:1.5px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);font:13px/1.45 ui-monospace,Menlo,monospace}
+.dialog pre{max-height:50vh;overflow:auto;background:var(--bg);border-radius:12px;padding:14px;white-space:pre-wrap;font-size:15px;line-height:1.5;font-family:inherit}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(30px);background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;opacity:0;transition:.25s;z-index:60;pointer-events:none;box-shadow:var(--shadow-up)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+
+@media (max-width:980px){
+  .hero{grid-template-columns:1fr}.dots{display:none}
+  .howto{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kwrap,.empty{grid-template-columns:1fr}
+  .register{position:static}
+  .tab{padding-right:8px}.tab small{display:none}
+}
+@media (max-width:640px){
+  .tab b{display:none}.tab{padding:6px}
+  .top-in{padding:8px 12px;gap:8px}
+  .brand{flex:1}
+  .stepnav{order:2;flex-basis:100%;flex-wrap:nowrap;justify-content:space-between}
+  .navbtn{padding:0 14px}.navbtn .lbl{display:none}
+  .hint{top:118px}
+  .ghost{padding:0 8px}
+  .howto{grid-template-columns:1fr}
+  .grid,.kgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .zcard{padding:20px 18px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><svg viewBox="0 0 44 22" aria-hidden="true"><rect x="1" y="9" width="4" height="4" fill="#3d8bf7"/><circle cx="14" cy="11" r="3.2" fill="#3d8bf7"/><circle cx="25" cy="11" r="5" fill="#3d8bf7"/><circle cx="37" cy="11" r="6.5" fill="#3d8bf7"/></svg><span>Zettelkasten</span></div>
+    <nav class="stepnav" aria-label="Steps">
+      <button class="navbtn" id="prev" type="button">&larr; Back</button>
+      <ol class="tabs" id="tabs"></ol>
+      <button class="navbtn next" id="next" type="button">Next &rarr;</button>
+    </nav>
+    <div class="tools">
+      <button class="ghost" id="srcBtn" type="button">Meeting notes</button>
+      <button class="ghost" id="menuBtn" type="button" aria-haspopup="true" aria-expanded="false">More</button>
+      <div class="menu" id="menu" role="menu">
+        <button type="button" data-menu="export" role="menuitem">Back up this board</button>
+        <button type="button" data-menu="import" role="menuitem">Restore from a backup</button>
+        <button type="button" data-menu="example" role="menuitem">Load the example</button>
+        <button type="button" data-menu="clearlinks" role="menuitem">Clear links and keywords</button>
+        <button type="button" data-menu="reset" role="menuitem" class="danger">Start over</button>
+      </div>
+    </div>
+  </div>
+</header>
+<main id="app"></main>
+<div class="overlay" id="overlay"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+/* ---------- preset: the meeting notes shipped with the app ---------- */
+// Paste the meeting notes between the backticks to make them the default source.
+const PRESET_TITLE = 'Meeting notes';
+const PRESET_SOURCE = ``;
+
+/* ---------- example (the presentation's own notes, hand-atomized) ---------- */
+const EXAMPLE = {
+  title:'Example · Luhmann intro notes',
+  source:`Niklas Luhmann
+- Social scientist. specialized in system theory. 20th century.
+- In his lifetime he wrote 50 books, 550 journal articles
+- There are also over 150 unfinished manuscripts left in his estate.
+- Habermas frequently acknowledged the sheer scale, scope, speed of Luhmann's work
+- In an interview they asked him how one person could write so much. "I, of course, do not think everything by myself. It happens mainly within the Zettelkasten."
+
+Zettelkasten method
+a personal knowledge-management and writing system built around short, interconnected notes rather than rigid folders
+Luhmann's question: "Why do we take notes in the first place?"
+Capture ideas as a means to thinking better and retaining information.
+As knowledge workers our personal notes help us become more creative, more productive and organizational knowledge bases help us stay better connected, more efficient
+
+Conventional note-taking and Specialization
+"The trouble is, as the number of specializations increased, the gap between disciplines also grew. […] The increasing gap would then make it difficult to keep up with knowledge — let alone make use of them." (Bush, 1945)
+Matthew Schwartz on AI models as scientists: They struggle with deep conceptual questions, but they know a lot across many fields and are strong at coding. Many fields have problems that a technique from mathematics, physics, or computer science would solve outright if anyone knew it existed.
+"Human knowledge today is jagged—particular scientists and subfields have pushed knowledge more in some directions than others. The middle regions, where humans could reach but no particular human has, are ideal for AI."
+
+Note types
+- Fleeting notes: Quick, rough captures of thoughts or reminders that you process or toss soon.
+- Literature / reference notes: Summaries and takeaways from books, articles, or lectures, tied to source details.
+- Permanent notes: Standalone, well-phrased ideas written for your long-term archive and linked to existing notes.
+- Structure / index notes: Hub notes or entry points that group related notes around a theme or draft outline.`,
+  notes:[
+    ['1','Niklas Luhmann','Social scientist, specialized in systems theory. 20th century.'],
+    ['1a','A huge body of work','In his lifetime he wrote 50 books and 550 journal articles.'],
+    ['1a1','Unfinished manuscripts','Over 150 unfinished manuscripts were left in his estate.'],
+    ['1b','Recognised by Habermas','Habermas frequently acknowledged the sheer scale, scope and speed of Luhmann\'s work.'],
+    ['1c','Thinking happens in the box','Asked how one person could write so much: "I, of course, do not think everything by myself. It happens mainly within the Zettelkasten."'],
+    ['2','Zettelkasten','A personal knowledge-management and writing system built around short, interconnected notes rather than rigid folders.'],
+    ['2a','Why take notes at all?','Luhmann\'s question: "Why do we take notes in the first place?"'],
+    ['2a1','Notes are for thinking','Capture ideas as a means to thinking better and retaining information.'],
+    ['2a2','Personal notes, organisational value','Personal notes help knowledge workers become more creative and productive. Organisational knowledge bases help us stay better connected and more efficient.'],
+    ['3','The specialization gap','"As the number of specializations increased, the gap between disciplines also grew. […] The increasing gap would then make it difficult to keep up with knowledge — let alone make use of them." (Bush, 1945)'],
+    ['3a','AI knows across fields','Matthew Schwartz: AI models struggle with deep conceptual questions, but they know a lot across many fields and are strong at coding.'],
+    ['3a1','Solutions already exist elsewhere','Many fields have problems that a technique from mathematics, physics or computer science would solve outright if anyone knew it existed.'],
+    ['3b','Jagged knowledge','"Human knowledge today is jagged. The middle regions, where humans could reach but no particular human has, are ideal for AI."'],
+    ['4','Four kinds of notes','Notes in a Zettelkasten differ by how long they live and what they are for.'],
+    ['4a','Fleeting notes','Quick, rough captures of thoughts or reminders that you process or toss soon.'],
+    ['4b','Literature notes','Summaries and takeaways from books, articles or lectures, tied to source details.'],
+    ['4c','Permanent notes','Standalone, well-phrased ideas written for your long-term archive and linked to existing notes.'],
+    ['4d','Structure / index notes','Hub notes or entry points that group related notes around a theme or draft outline.']
+  ]
+};
+
+/* ---------- state ---------- */
+const KEY = 'zettelkasten-luhmann-v1';
+const blankState = () => ({step:1, title:PRESET_TITLE, source:PRESET_SOURCE, notes:[], keywords:[], view:{1:'cards',2:'cards'}, threads:true});
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e) { S = null; }
+if (!S || !Array.isArray(S.notes)) S = blankState();
+S.view = S.view || {1:'cards',2:'cards'};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+
+let modals = [];      // stack of {type, id}
+let pick = null;      // {from:noteId}
+let query = '';
+let animateIn = false;
+let draft = '';       // unsent source text
+
+/* ---------- helpers ---------- */
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 9);
+const note = id => S.notes.find(n => n.id === id);
+const toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200); };
+
+/* Luhmann addresses: 1, 1a, 1a1, 1a1a ... */
+const segs = id => String(id).toLowerCase().match(/\d+|[a-z]+/g) || [];
+function cmpId(a, b) {
+  const A = segs(a), B = segs(b);
+  for (let i = 0; i < Math.max(A.length, B.length); i++) {
+    if (A[i] === undefined) return -1;
+    if (B[i] === undefined) return 1;
+    const na = /^\d/.test(A[i]), nb = /^\d/.test(B[i]);
+    if (na && nb) { const d = +A[i] - +B[i]; if (d) return d; }
+    else if (na !== nb) return na ? -1 : 1;
+    else if (A[i] !== B[i]) return A[i].length - B[i].length || (A[i] < B[i] ? -1 : 1);
+  }
+  return 0;
+}
+const parentOf = id => { const s = segs(id); return s.length > 1 ? s.slice(0, -1).join('') : null; };
+const depthOf = id => segs(id).length - 1;
+const letters = n => { let s = ''; n++; while (n > 0) { n--; s = String.fromCharCode(97 + n % 26) + s; n = Math.floor(n / 26); } return s; };
+function childId(pid, taken) {
+  if (!pid) { for (let i = 1; ; i++) if (!taken.has(String(i))) return String(i); }
+  const numeric = /\d$/.test(pid);
+  for (let i = 0; ; i++) { const c = pid + (numeric ? letters(i) : String(i + 1)); if (!taken.has(c)) return c; }
+}
+const sorted = () => [...S.notes].sort((a, b) => cmpId(a.id, b.id));
+const childrenOf = id => sorted().filter(n => parentOf(n.id) === id);
+const backlinks = id => S.notes.filter(n => (n.links || []).some(l => l.to === id));
+
+/* ---------- atomizer: one thought per card, addressed by position ---------- */
+const LABELWORDS = /^(decision|decisions|action|actions|action items?|note|notes|question|questions|to ?do|next steps?|summary|agenda|update|updates|issue|issues|idea|ideas|risk|risks|goal|goals|context|outcome|outcomes|result|results|problem|status|background|follow[- ]?up|conclusion|takeaway|takeaways|owner|deadline|date|attendees|participants)$/i;
+const TRAIL = new Set('a an the and or but of to in on at for with by from as is are was were be been that this these those our we i you they it its their his her if than then so which who into about'.split(' '));
+const STOP = new Set('a an the and or but of to in on at for with by from as is are was were be been being it its this that these those we i you he she they them our us my your their his her not no so if then than there here what which who whom when where why how all any some can could should would will just also into about over after before up down out very more most such only own same too do does did has have had having get got let lets need needs want wants going go make made like one two new use used may might must shall each other per via vs etc because never always before after still really think know said says thing things something maybe also every much many rest sure well even whether while though although yes okay ok been were there their about would should could again around'.split(' '));
+
+function parseLines(text) {
+  const raw = text.replace(/\r\n?/g, '\n').replace(/\t/g, '    ').split('\n');
+  const out = [];
+  for (const line of raw) {
+    const t = line.trim().replace(/\s+$/, '');
+    if (!t || /^[-=_*—–~·•]{3,}$/.test(t)) { out.push({kind:'blank'}); continue; }
+    let m;
+    if ((m = t.match(/^(#{1,6})\s+(.*)$/))) { const h = clean(m[2]); out.push(h ? {kind:'heading', level:m[1].length, text:h} : {kind:'blank'}); continue; }
+    if ((m = t.match(/^\*\*([^*]+)\*\*:?$/)) || (m = t.match(/^__([^_]+)__:?$/))) { out.push({kind:'heading', level:3, text:clean(m[1])}); continue; }
+    const indent = line.match(/^\s*/)[0].length;
+    if ((m = t.match(/^(?:[-*•·◦▪‣+–—>]|\d{1,2}[.)]|[a-z][.)]|\[[ xX]?\])\s+(.*)$/))) {
+      const body = m[1].replace(/^\[[ xX]?\]\s+/, '');
+      out.push({kind:'bullet', indent, text:clean(body), todo:/^\[[ xX]?\]/.test(t.replace(/^[-*]\s+/, ''))});
+      continue;
+    }
+    out.push({kind:'para', indent, text:clean(t)});
+  }
+  // join hard-wrapped lines
+  for (let i = 1; i < out.length; i++) {
+    const p = out[i - 1], c = out[i];
+    if (c.kind === 'para' && (p.kind === 'para' || p.kind === 'bullet') && !/[.!?:;"”)\]]$/.test(p.text) && /^[a-z(]/.test(c.text)) {
+      p.text += ' ' + c.text; out.splice(i--, 1);
+    }
+  }
+  // short stand-alone lines followed by content become topic headings
+  for (let i = 0; i < out.length; i++) {
+    const c = out[i];
+    if (c.kind !== 'para') continue;
+    const prev = out[i - 1], next = out[i + 1];
+    const words = c.text.split(/\s+/).length;
+    const short = c.text.length <= 60 && words <= 8 && !/[.!?,;"”]$/.test(c.text);
+    if (short && !out.slice(0, i).some(x => x.kind !== 'blank') && !/:$/.test(c.text)) { c.kind = 'heading'; c.level = 9; }
+    else if (short && (!prev || prev.kind === 'blank') && next && next.kind !== 'blank' && next.kind !== 'heading') {
+      if (/:$/.test(c.text)) { c.kind = 'label'; c.text = c.text.replace(/:$/, ''); }
+      else { c.kind = 'heading'; c.level = 9; }
+    } else if (/:$/.test(c.text) && c.text.length <= 80) { c.kind = 'label'; c.text = c.text.replace(/:$/, ''); }
+  }
+  return out;
+}
+function clean(s) { return String(s).replace(/\*\*|__/g, '').replace(/^#+\s*/, '').replace(/\s+/g, ' ').trim(); }
+function sentences(t) { return (t.match(/[^.!?]+(?:[.!?]+["'”’)\]]*|$)\s*/g) || [t]).map(s => s.trim()).filter(Boolean); }
+function chunk(t) {
+  if (t.length <= 300) return [t];
+  const out = []; let cur = '';
+  for (const s of sentences(t)) {
+    if (cur && (cur + ' ' + s).length > 220) { out.push(cur); cur = s; } else cur = cur ? cur + ' ' + s : s;
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+function makeTitle(t) {
+  let first = t.replace(/^["“'‘]+/, '').split(/(?<=[.!?;])\s|\s[–—-]\s|:\s/)[0];
+  const clause = first.split(/,\s|\s\(/)[0];
+  if (clause.split(/\s+/).length >= 3) first = clause;
+  let w = first.split(/\s+/).filter(Boolean);
+  if (w.length > 8) w = w.slice(0, 7);
+  while (w.length > 2 && TRAIL.has(w[w.length - 1].toLowerCase().replace(/[^a-z']/g, ''))) w.pop();
+  let s = w.join(' ').replace(/[\s,.;:!?"“”'‘’()\[\]—–-]+$/, '');
+  return s ? s[0].toUpperCase() + s.slice(1) : 'Untitled';
+}
+function tagFor(t, todo) {
+  if (todo || /^(to ?do|action( item)?s?|ai|next steps?|follow[- ]?up)\b/i.test(t) || /\b(will|to) (send|share|follow up|schedule|check|prepare|draft)\b/i.test(t)) return 'Action';
+  if (/^(decision|decided|agreed|we agreed|we decided)\b/i.test(t)) return 'Decision';
+  if (/\?\s*$/.test(t)) return 'Question';
+  return '';
+}
+function atomize(text) {
+  const items = parseLines(text);
+  // labels such as "Jasper: ..." that repeat are speakers, not titles
+  const speakerRe = /^([A-Z][\p{L}.'’-]*(?:\s+[A-Z][\p{L}.'’-]*){0,2})\s*:\s+(.+)$/u;
+  const counts = {};
+  for (const it of items) { const m = it.text && it.text.match(speakerRe); if (m) counts[m[1]] = (counts[m[1]] || 0) + 1; }
+  const speakerish = Object.values(counts).some(c => c >= 2);
+  const realMin = Math.min(...items.filter(i => i.kind === 'heading' && i.level < 9).map(i => i.level), 99);
+  const notes = [], taken = new Set();
+  const add = (parent, it) => {
+    const parts = it.kind === 'heading' ? [it.text] : chunk(it.text);
+    const first = mk(parts[0], it);
+    const id = childId(parent, taken); taken.add(id);
+    notes.push({id, ...first});
+    for (const p of parts.slice(1)) { const cid = childId(id, taken); taken.add(cid); notes.push({id:cid, ...mk(p, {kind:'para'}), title:makeTitle(p)}); }
+    return id;
+  };
+  function mk(t, it) {
+    if (it.kind === 'heading' || it.kind === 'label') return {title:t, body:'', tag:'', speaker:'', links:[]};
+    let body = t, title = '', speaker = '';
+    const m = t.match(speakerRe);
+    if (m && (counts[m[1]] >= 2 || (speakerish && !LABELWORDS.test(m[1]) && m[1].split(/\s+/).length <= 2 && m[2].split(/\s+/).length >= 5))) { speaker = m[1]; body = m[2]; }
+    else {
+      const g = t.match(/^([^:]{2,40}):\s+(.{8,})$/);
+      if (g && g[1].split(/\s+/).length <= 5 && !/https?$/i.test(g[1])) { body = g[2]; if (!LABELWORDS.test(g[1].trim())) title = g[1].replace(/^["“]/, ''); }
+    }
+    body = body[0] ? body[0].toUpperCase() + body.slice(1) : body;
+    return {title:title || makeTitle(body), body, tag:tagFor(t, it.todo), speaker, links:[]};
+  }
+  let heads = [];        // [{level,id}]
+  let label = null;      // {id, adjacent}
+  let lastPara = null;   // id of paragraph directly above (for bullet lists)
+  let stack = [];        // bullets [{indent,id}]
+  let prevKind = 'blank';
+  const container = () => heads.length ? heads[heads.length - 1].id : null;
+  for (const it of items) {
+    if (it.kind === 'blank') { stack = []; lastPara = null; if (label) label.adjacent = false; prevKind = 'blank'; continue; }
+    if (it.kind === 'heading') {
+      const lvl = it.level === 9 ? (realMin < 99 ? realMin + 1 : 1) : it.level;
+      while (heads.length && heads[heads.length - 1].level >= lvl) heads.pop();
+      const parent = container();
+      const id = add(parent, it);
+      heads.push({level:lvl, id}); label = null; stack = []; lastPara = null;
+    } else if (it.kind === 'label') {
+      label = {id:add(container(), it), adjacent:true}; stack = []; lastPara = null;
+    } else if (it.kind === 'para') {
+      const parent = label && label.adjacent ? label.id : container();
+      if (!(label && label.adjacent)) label = null;
+      lastPara = add(parent, it); stack = [];
+    } else if (it.kind === 'bullet') {
+      while (stack.length && stack[stack.length - 1].indent >= it.indent) stack.pop();
+      let parent;
+      if (stack.length) parent = stack[stack.length - 1].id;
+      else if (label) parent = label.id;
+      else parent = container();
+      const id = add(parent, it);
+      stack.push({indent:it.indent, id});
+    }
+    prevKind = it.kind;
+  }
+  return notes;
+}
+
+/* ---------- graph helpers ---------- */
+const PALETTE = ['#3d8bf7','#ff6a2f','#00337f','#16a394','#9b5de5','#e0a100','#e8467c','#5a7d9a'];
+function clusters() {
+  const p = {}; const f = x => p[x] === x ? x : (p[x] = f(p[x]));
+  S.notes.forEach(n => p[n.id] = n.id);
+  S.notes.forEach(n => (n.links || []).forEach(l => { if (p[l.to] !== undefined) p[f(n.id)] = f(l.to); }));
+  const groups = {}; S.notes.forEach(n => { const r = f(n.id); (groups[r] = groups[r] || []).push(n.id); });
+  const colour = {}; let k = 0;
+  Object.values(groups).filter(g => g.length > 1).sort((a, b) => cmpId(a.sort(cmpId)[0], b.sort(cmpId)[0]))
+    .forEach(g => { const c = PALETTE[k++ % PALETTE.length]; g.forEach(id => colour[id] = c); });
+  return colour;
+}
+function allLinks() { const out = []; S.notes.forEach(n => (n.links || []).forEach(l => { if (note(l.to)) out.push({from:n.id, to:l.to, why:l.why}); })); return out; }
+function neighbours(id) {
+  const n = note(id); if (!n) return [];
+  const out = (n.links || []).filter(l => note(l.to)).map(l => ({id:l.to, why:l.why, dir:'→'}));
+  backlinks(id).forEach(b => out.push({id:b.id, why:(b.links.find(l => l.to === id) || {}).why, dir:'←'}));
+  childrenOf(id).forEach(c => out.push({id:c.id, why:'', dir:'branch'}));
+  return out;
+}
+function trail(entries, maxDepth = 3, max = 30) {
+  const seen = new Map(); const q = [];
+  entries.filter(note).forEach(e => { seen.set(e, {d:0}); q.push(e); });
+  while (q.length && seen.size < max) {
+    const cur = q.shift(); const d = seen.get(cur).d; if (d >= maxDepth) continue;
+    for (const nb of neighbours(cur)) if (!seen.has(nb.id)) { seen.set(nb.id, {d:d + 1, via:cur, dir:nb.dir, why:nb.why}); q.push(nb.id); if (seen.size >= max) break; }
+  }
+  return seen;
+}
+
+/* ---------- icons (white line pictograms on navy tiles) ---------- */
+const I = (p) => `<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ICON = {
+  branch: I('<rect x="17" y="5" width="14" height="10" rx="2"/><rect x="5" y="33" width="14" height="10" rx="2"/><rect x="29" y="33" width="14" height="10" rx="2"/><path d="M24 15v9M12 33v-5h24v5"/>'),
+  link: I('<rect x="4" y="8" width="16" height="12" rx="2"/><rect x="28" y="28" width="16" height="12" rx="2"/><path d="M20 14c10 0 8 20 8 20" stroke-dasharray="0"/><path d="M24 30l4 4 4-4"/>'),
+  key: I('<circle cx="16" cy="24" r="8"/><path d="M24 24h19M37 24v7M43 24v5"/>'),
+  card: I('<rect x="7" y="9" width="34" height="30" rx="3"/><path d="M13 19h22M13 26h22M13 33h12"/>'),
+  next: I('<rect x="4" y="13" width="16" height="22" rx="2"/><rect x="28" y="13" width="16" height="22" rx="2"/><path d="M20 24h8M25 21l3 3-3 3"/>'),
+  pin: I('<path d="M17 7h14v6l4 8H13l4-8z"/><path d="M24 21v20"/>'),
+  pen: I('<path d="M10 38l4-12L32 8l8 8-18 18z"/><path d="M28 12l8 8M10 38l8-4"/>'),
+  why: I('<path d="M7 9h34v22H22l-9 8v-8H7z"/><path d="M20 16c0-3 8-3 8 1 0 3-4 3-4 6M24 27v.5"/>'),
+  web: I('<circle cx="11" cy="12" r="4"/><circle cx="37" cy="10" r="4"/><circle cx="24" cy="26" r="4"/><circle cx="10" cy="38" r="4"/><circle cx="38" cy="37" r="4"/><path d="M14 15l7 8M34 13l-7 10M21 29l-8 6M27 29l8 6M15 12h18"/>'),
+  list: I('<path d="M18 13h22M18 24h22M18 35h22"/><circle cx="9" cy="13" r="2"/><circle cx="9" cy="24" r="2"/><circle cx="9" cy="35" r="2"/>'),
+  door: I('<rect x="9" y="6" width="22" height="36" rx="2"/><path d="M31 24h12M38 19l5 5-5 5"/><circle cx="25" cy="24" r="1.5"/>'),
+  plus: I('<path d="M24 10v28M10 24h28"/>'),
+  doc: `<svg viewBox="0 0 48 48" fill="none" stroke="#00337f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4h17l9 9v31H12z"/><path d="M29 4v9h9M18 22h14M18 29h14M18 36h9"/></svg>`
+};
+
+/* halftone dots from the reference slides */
+function dots() {
+  const cols = 10, rows = 4, gap = 46, peak = 6;
+  const rowF = [.8, 1, .82, .62];
+  let s = '';
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const base = c <= peak ? Math.pow(c / peak, 1.7) : 1 - (c - peak) / (cols - peak) * .55;
+    const R = 2.4 + 17 * base * rowF[r];
+    const x = 20 + c * gap, y = 22 + r * gap;
+    s += R < 4.6 ? `<rect x="${x - 3}" y="${y - 3}" width="6" height="6" fill="#3d8bf7"/>` : `<circle cx="${x}" cy="${y}" r="${R.toFixed(1)}" fill="#3d8bf7"/>`;
+  }
+  return `<svg viewBox="0 0 455 180" aria-hidden="true">${s}</svg>`;
+}
+
+/* ---------- step definitions ---------- */
+const STEPS = [
+  {n:1, name:'Branching', icon:'branch', title:'Mechanical branching',
+   lede:'One thought per card, each with a fixed address. A new card that follows a thought takes the next number; a card that comments on it branches off: 1 → 1a → 1a1.',
+   how:[['card','One idea per card'],['next','Continue a line of thought: <code>1</code> → <code>2</code>'],['branch','Branch off a card: <code>1</code> → <code>1a</code> → <code>1a1</code>'],['pin','The address never changes, so nothing gets lost']]},
+  {n:2, name:'Cross-links', icon:'link', title:'Cross-links across branches',
+   lede:'Open a card and write, at its end, the address of a card it relates to. Links jump across branches, so ideas filed far apart start to meet.',
+   how:[['card','Open a card'],['pen','Write an address at its end: <code>→ 3b</code>'],['why','Say why the two belong together'],['web','Watch the web of thoughts appear']]},
+  {n:3, name:'Keyword index', icon:'key', title:'The keyword index',
+   lede:'Cards sit by address (e.g. 14b2), not in thematic folders, so how do you know where to start? The index names a keyword and points to just one or a few entry cards. From there, the links carry you.',
+   how:[['key','Name a keyword'],['door','Point it to 1–4 entry cards'],['why','Write what we noticed when we saw the connection'],['list','Follow the trail from the entry cards']]}
+];
+
+/* ---------- rendering ---------- */
+function renderTabs() {
+  $('#tabs').innerHTML = STEPS.map(s => `<li><button class="tab" type="button" data-step="${s.n}" ${S.step === s.n ? 'aria-current="step"' : ''}><span class="ico">${ICON[s.icon]}</span><span><small>Step ${s.n}</small><b>${s.name}</b></span></button></li>`).join('');
+  $('#prev').disabled = S.step === 1;
+  $('#next').disabled = S.step === 3;
+  $('#next').innerHTML = `<span class="lbl">${S.step < 3 ? `Step ${S.step + 1}` : 'Next'} </span>&rarr;`;
+  $('#prev').innerHTML = `&larr;<span class="lbl"> ${S.step > 1 ? `Step ${S.step - 1}` : 'Back'}</span>`;
+  $('#prev').setAttribute('aria-label', 'Previous step'); $('#next').setAttribute('aria-label', 'Next step');
+}
+function hero(st) {
+  return `<section class="hero"><div><p class="kicker">Step ${st.n} of 3 · Luhmann's method</p><h1>${st.title}</h1><p class="lede">${st.lede}</p></div><div class="dots">${dots()}</div></section>
+  <ol class="howto">${st.how.map(([ic, t]) => `<li><span class="tile">${ICON[ic]}</span><span>${t}</span></li>`).join('')}</ol>`;
+}
+function render() {
+  renderTabs();
+  const st = STEPS[S.step - 1];
+  let h = hero(st);
+  if (!S.notes.length) h += S.step === 1 ? importView() : `<div class="blank"><h2>No cards yet</h2><p>Atomize the meeting notes in step 1 first.</p><button class="btn" type="button" data-go="1">Go to step 1</button></div>`;
+  else if (S.step === 1) h += step1();
+  else if (S.step === 2) h += step2();
+  else h += step3();
+  $('#app').innerHTML = h;
+  document.body.classList.toggle('picking', !!pick);
+  if (S.notes.length && S.step === 2 && S.view[2] === 'cards' && S.threads) requestAnimationFrame(drawThreads);
+  animateIn = false;
+}
+function importView() {
+  return `<section class="empty">
+    <div class="paper">
+      <h2>${esc(S.title || 'Meeting notes')}</h2>
+      <p>Paste the meeting notes or open a text file. Each thought becomes its own card.</p>
+      <label class="sr" for="srcText" style="position:absolute;left:-9999px">Meeting notes</label>
+      <textarea id="srcText" placeholder="Paste the meeting notes here…">${esc(draft || S.source)}</textarea>
+      <div class="acts">
+        <button class="btn" type="button" data-act="atomize">Atomize into cards &rarr;</button>
+        <span class="btn light file">Open .txt or .md file<input type="file" accept=".txt,.md,.markdown,text/plain" data-act="file"></span>
+        <button class="ghost" type="button" data-act="example">or try the example</button>
+      </div>
+    </div>
+    <aside class="paper side">
+      <h3>How the notes are split</h3>
+      <ol>
+        <li>Headings and short topic lines become top cards: <code class="zid">1</code>, <code class="zid">2</code>.</li>
+        <li>Each line, bullet or paragraph under them becomes a branch: <code class="zid">1a</code>, <code class="zid">1b</code>.</li>
+        <li>Sub-bullets branch again: <code class="zid">1a1</code>. Long paragraphs are cut into a few sentences per card.</li>
+        <li>“Name: …” lines keep the speaker; actions, decisions and questions are tagged.</li>
+        <li>Every card stays editable, so we can sharpen titles together.</li>
+      </ol>
+    </aside>
+  </section>`;
+}
+function filtered() {
+  const q = query.trim().toLowerCase();
+  const all = sorted();
+  return q ? all.filter(n => (n.id + ' ' + n.title + ' ' + n.body + ' ' + (n.speaker || '')).toLowerCase().includes(q)) : all;
+}
+function noteCard(n, i, colour) {
+  const p = parentOf(n.id);
+  const outs = (n.links || []).filter(l => note(l.to));
+  const ins = backlinks(n.id);
+  const kids = childrenOf(n.id).length;
+  const showBody = n.body && n.body.trim().toLowerCase() !== n.title.trim().toLowerCase();
+  let foot = '';
+  if (S.step === 1) foot = `${kids ? `<span>${kids} branch${kids > 1 ? 'es' : ''}</span>` : ''}`;
+  else foot = outs.map(l => `<span class="chip out">→ ${esc(l.to)}</span>`).join('') + ins.map(b => `<span class="chip">← ${esc(b.id)}</span>`).join('');
+  if (S.step === 3) { const k = S.keywords.filter(k => k.entries.includes(n.id)); foot += k.map(k => `<span class="chip">⌕ ${esc(k.term)}</span>`).join(''); }
+  const c = S.step > 1 && colour[n.id];
+  return `<button class="note${c ? ' cl' : ''}${animateIn ? ' enter' : ''}${pick && pick.from === n.id ? ' self' : ''}" type="button" data-card="${esc(n.id)}" style="${c ? `--cl:${c};` : ''}${animateIn ? `animation-delay:${Math.min(i * 40, 1400)}ms` : ''}">
+    <span class="row"><code class="zid">${esc(n.id)}</code>${p ? `<span class="from">↳ ${esc(p)}</span>` : ''}${n.tag ? `<span class="tag ${n.tag.toLowerCase()}">${esc(n.tag)}</span>` : ''}</span>
+    <h3>${esc(n.title)}</h3>${showBody ? `<p>${esc(n.body)}</p>` : ''}
+    <span class="foot">${foot}</span></button>`;
+}
+function sourceStrip() {
+  return `<div class="source"><span class="doc">${ICON.doc}</span><p><b>${esc(S.title || 'Meeting notes')}</b> · atomized into ${S.notes.length} cards</p>
+    <button class="btn light small" type="button" data-act="showsrc">Read the original</button>
+    <button class="btn light small" type="button" data-act="newtop">+ New top card</button></div>`;
+}
+function bar(viewOpts, extra = '') {
+  const v = S.view[S.step];
+  const searchable = v === 'cards';
+  return `<div class="bar">${viewOpts ? `<div class="seg" role="group" aria-label="View">${viewOpts.map(([k, l]) => `<button type="button" data-view="${k}" aria-pressed="${v === k}">${l}</button>`).join('')}</div>` : ''}
+    ${searchable ? `<input class="search" type="search" id="q" placeholder="Search cards" value="${esc(query)}" aria-label="Search cards">` : ''}${extra}
+    <span class="count" id="count">${searchable ? filtered().length + ' of ' : ''}${S.notes.length} cards</span></div>`;
+}
+function step1() {
+  let h = sourceStrip() + bar([['cards','Cards'],['tree','Branches']]);
+  if (S.view[1] === 'tree') h += treeView();
+  else h += `<div class="board"><div class="grid" id="grid">${filtered().map((n, i) => noteCard(n, i, {})).join('')}</div></div>`;
+  return h;
+}
+function treeView() {
+  const all = sorted(), ids = new Set(all.map(n => n.id));
+  const roots = all.filter(n => !parentOf(n.id) || !ids.has(parentOf(n.id)));
+  const rec = n => `<li><button class="tnode" type="button" data-card="${esc(n.id)}"><code class="zid">${esc(n.id)}</code><b>${esc(n.title)}</b><span>${esc(n.body && n.body !== n.title ? n.body : '')}</span></button>${(() => { const k = childrenOf(n.id); return k.length ? `<ul>${k.map(rec).join('')}</ul>` : ''; })()}</li>`;
+  return `<div class="tree"><ul>${roots.map(rec).join('')}</ul></div>`;
+}
+function step2() {
+  const colour = clusters();
+  const nLinks = allLinks().length;
+  let h = pick ? `<div class="hint"><p>Tap the card that <code class="zid">${esc(pick.from)}</code> relates to.</p><button class="btn light small" type="button" data-act="cancelpick">Cancel</button></div>` : '';
+  h += bar([['cards','Cards'],['map','Map']], S.view[2] === 'cards' ? `<label class="check"><input type="checkbox" id="threads" ${S.threads ? 'checked' : ''}> Show threads</label>` : '');
+  if (S.view[2] === 'map') h += mapView(colour);
+  else h += `<div class="board" id="board"><div class="grid" id="grid">${filtered().map((n, i) => noteCard(n, i, colour)).join('')}</div><svg class="threads" id="threadSvg"></svg></div>`;
+  if (!nLinks) h = h.replace('<div class="bar">', `<div class="source"><span class="doc">${ICON.doc}</span><p><b>No links yet.</b> Open any card and write, at its end, the address of a card it relates to.</p></div><div class="bar">`);
+  return h;
+}
+function drawThreads() {
+  const svg = $('#threadSvg'), board = $('#board'); if (!svg || !board) return;
+  const colour = clusters();
+  const br = board.getBoundingClientRect();
+  svg.setAttribute('width', br.width); svg.setAttribute('height', br.height);
+  const pos = id => { const el = board.querySelector(`[data-card="${CSS.escape(id)}"]`); if (!el) return null; const r = el.getBoundingClientRect(); return {x:r.left - br.left + r.width / 2, y:r.top - br.top + 3}; };
+  let s = '';
+  for (const l of allLinks()) {
+    const a = pos(l.from), b = pos(l.to); if (!a || !b) continue;
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
+    const bend = -Math.min(90, len * .3) * (dx < 0 ? -1 : 1), cx = mx - dy / len * bend, cy = my + dx / len * bend;
+    const c = colour[l.from] || '#3d8bf7';
+    s += `<path d="M${a.x},${a.y} Q${cx},${cy} ${b.x},${b.y}" stroke="${c}"/><circle cx="${a.x}" cy="${a.y}" r="4" fill="${c}"/><circle cx="${b.x}" cy="${b.y}" r="6" fill="none" stroke="${c}" stroke-width="2.5"/>`;
+  }
+  svg.innerHTML = s;
+}
+function mapView(colour) {
+  const all = sorted(), ids = new Set(all.map(n => n.id));
+  const roots = all.filter(n => !parentOf(n.id) || !ids.has(parentOf(n.id)));
+  const W = 176, H = 46, colW = 214, rowH = 60, ind = 16, pad = 24;
+  const P = {}; let maxRow = 0;
+  roots.forEach((r, c) => {
+    let row = 0;
+    const walk = n => { P[n.id] = {x:pad + c * colW + depthOf(n.id) * ind - depthOf(r.id) * ind, y:pad + row * rowH, n}; row++; childrenOf(n.id).forEach(walk); };
+    walk(r); maxRow = Math.max(maxRow, row);
+  });
+  const width = pad * 2 + roots.length * colW, height = pad * 2 + maxRow * rowH + 20;
+  let t = '', x = '', nodes = '';
+  for (const id in P) {
+    const p = parentOf(id); if (p && P[p]) { const a = P[p], b = P[id]; t += `<path class="t" data-a="${esc(p)}" data-b="${esc(id)}" d="M${a.x + 10},${a.y + H} V${b.y + H / 2} H${b.x}"/>`; }
+  }
+  for (const l of allLinks()) {
+    const a = P[l.from], b = P[l.to]; if (!a || !b) continue;
+    const c = colour[l.from] || '#3d8bf7';
+    const ax = a.x + W, ay = a.y + H / 2, bx = b.x + (b.x > a.x ? 0 : W), by = b.y + H / 2;
+    const k = Math.max(60, Math.abs(bx - ax) * .4);
+    const c1 = ax + k, c2 = b.x > a.x ? bx - k : bx + k;
+    x += `<path class="x" data-a="${esc(l.from)}" data-b="${esc(l.to)}" stroke="${c}" marker-end="url(#ar)" d="M${ax},${ay} C${c1},${ay} ${c2},${by} ${bx},${by}"><title>${esc(l.from)} → ${esc(l.to)}${l.why ? ': ' + esc(l.why) : ''}</title></path>`;
+  }
+  for (const id in P) {
+    const {x:px, y:py, n} = P[id]; const c = colour[id];
+    const title = n.title.length > 22 ? n.title.slice(0, 21) + '…' : n.title;
+    nodes += `<g class="n" data-card="${esc(id)}" data-id="${esc(id)}" tabindex="0" role="button" aria-label="${esc(id + ' ' + n.title)}"><rect x="${px}" y="${py}" width="${W}" height="${H}" rx="10" ${c ? `style="stroke:${c};stroke-width:2.5"` : ''}/><text class="i" x="${px + 10}" y="${py + 19}">${esc(id)}</text><text x="${px + 10}" y="${py + 36}">${esc(title)}</text></g>`;
+  }
+  return `<div class="map" id="map"><svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3d8bf7"/></marker></defs>${t}${x}${nodes}</svg></div>
+  <p class="legend"><span><i></i>Branch (same line of thought)</span><span><i class="b"></i>Cross-link written on a card</span><span>Hover a card to follow its connections.</span></p>`;
+}
+function suggestions() {
+  const df = {};
+  const have = new Set(S.keywords.map(k => k.term.toLowerCase()));
+  const sing = w => w.length > 4 && /[^s]s$/.test(w) ? w.slice(0, -1) : w;
+  S.notes.forEach(n => { const words = new Set(((n.title + ' ' + n.body).toLowerCase().match(/\p{L}[\p{L}'’-]{3,}/gu) || []).map(w => sing(w.replace(/['’]s$/, '')))); words.forEach(w => { if (!STOP.has(w) && !have.has(w)) df[w] = (df[w] || 0) + 1; }); });
+  return Object.entries(df).filter(([, c]) => c >= 2).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 10).map(([w]) => w);
+}
+function step3() {
+  const ks = [...S.keywords].sort((a, b) => (a.term || '~').localeCompare(b.term || '~', undefined, {sensitivity:'base'}));
+  const sug = suggestions();
+  const reach = trail(S.keywords.flatMap(k => k.entries), 6, 9999).size;
+  const pct = S.notes.length ? Math.round(reach / S.notes.length * 100) : 0;
+  return `<div class="kwrap"><div>
+    ${sug.length ? `<div class="sugg"><span>Words that recur in the cards:</span>${sug.map(w => `<button type="button" data-sugg="${esc(w)}">+ ${esc(w)}</button>`).join('')}</div>` : ''}
+    <div class="kgrid">
+      <button class="kw add" type="button" data-act="newkw"><span class="plus">${ICON.plus}</span><b>New keyword</b></button>
+      ${ks.map(k => `<button class="kw" type="button" data-kw="${esc(k.id)}"><small>Keyword</small><h3>${esc(k.term || 'Untitled')}</h3>${k.thought ? `<p>${esc(k.thought)}</p>` : ''}<span class="foot">${k.entries.filter(note).map(e => `<span class="chip">${esc(e)}</span>`).join('')}</span></button>`).join('')}
+    </div></div>
+    <aside class="register"><h3>Register</h3><p>Keyword → entry cards, A to Z</p>
+      ${ks.length ? `<ul>${ks.map(k => `<li><button type="button" data-kw="${esc(k.id)}"><span class="term">${esc(k.term || 'Untitled')}</span><span class="lead"></span><span class="ids">${k.entries.filter(note).map(esc).join(', ') || '–'}</span></button></li>`).join('')}</ul>` : '<p style="color:var(--muted);font-size:14px;margin:0">Empty. Add the first keyword.</p>'}
+      <div class="meter">From these keywords and the links between cards you reach <b>${reach}</b> of ${S.notes.length} cards.<div class="track"><div class="fill" style="width:${pct}%"></div></div></div>
+    </aside></div>`;
+}
+
+/* ---------- modals ---------- */
+function openModal(m) { modals.push(m); renderModal(true); }
+function closeModal() { modals.pop(); renderModal(); if (!modals.length) render(); }
+function closeAll() { modals = []; renderModal(); render(); }
+function renderModal(fresh) {
+  const ov = $('#overlay');
+  const m = modals[modals.length - 1];
+  if (!m) { ov.classList.remove('open'); ov.innerHTML = ''; return; }
+  ov.classList.add('open');
+  if (m.type === 'note') ov.innerHTML = noteModal(m.id);
+  else if (m.type === 'kw') ov.innerHTML = kwModal(m.id);
+  else ov.innerHTML = m.html;
+  if (fresh) ov.firstElementChild?.classList.add('anim');
+  const f = ov.querySelector('[data-autofocus]'); if (f) f.focus();
+}
+function noteModal(id) {
+  const n = note(id); if (!n) { modals.pop(); return ''; }
+  const p = parentOf(id), kids = childrenOf(id), ins = backlinks(id);
+  const outs = (n.links || []);
+  const kwHere = S.keywords.filter(k => k.entries.includes(id));
+  const chip = (i, extra = '') => { const t = note(i); return `<button class="lchip" type="button" data-open="${esc(i)}"><code class="zid">${esc(i)}</code>${t ? esc(t.title) : '<em>missing</em>'}${extra}</button>`; };
+  let h = `<article class="zcard ruled" role="dialog" aria-modal="true" aria-label="Card ${esc(id)}">
+    <div class="hd"><code class="zid">${esc(id)}</code>${p && note(p) ? `<span class="from">branched from</span>${chip(p)}` : ''}${n.tag ? `<span class="tag ${n.tag.toLowerCase()}">${esc(n.tag)}</span>` : ''}<button class="x" type="button" data-act="close" aria-label="Close">&times;</button></div>
+    <h2 contenteditable="plaintext-only" data-field="title" data-ph="Title" spellcheck="false">${esc(n.title)}</h2>
+    ${n.speaker ? `<p class="speaker">— ${esc(n.speaker)}</p>` : ''}
+    <div class="body" contenteditable="plaintext-only" data-field="body" data-ph="Write the thought…">${esc(n.body)}</div>`;
+  if (kids.length) h += `<div class="sec"><h4>Branches</h4><div class="chips">${kids.map(k => chip(k.id)).join('')}</div></div>`;
+  if (S.step >= 2 || outs.length || ins.length) {
+    h += `<div class="sec"><h4>Relates to</h4>`;
+    if (outs.length) h += `<ul class="links">${outs.map((l, i) => `<li><span class="arrow">→</span><button class="open" type="button" data-open="${esc(l.to)}"><code class="zid">${esc(l.to)}</code>${note(l.to) ? esc(note(l.to).title) : '<em>missing card</em>'}</button><button class="rm" type="button" data-unlink="${i}" aria-label="Remove link">&times;</button><input class="why" data-why="${i}" value="${esc(l.why || '')}" placeholder="because…" aria-label="Why these relate"></li>`).join('')}</ul>`;
+    if (S.step === 2) h += `<div class="writer" style="margin-top:${outs.length ? 12 : 0}px"><span class="arrow">→</span><input id="linkIn" autocomplete="off" placeholder="write an address, e.g. ${esc(sorted().find(x => x.id !== id)?.id || '2a')}" aria-label="Address of a related card" ${outs.length ? '' : 'data-autofocus'}><div class="ac" id="ac"></div></div>`;
+    else if (!outs.length) h += `<p style="margin:0;color:var(--muted);font-size:15px">No links yet. Add them in step 2.</p>`;
+    h += `</div>`;
+    if (ins.length) h += `<div class="sec"><h4>Linked from</h4><div class="chips">${ins.map(b => chip(b.id, `<span class="chip">←</span>`)).join('')}</div></div>`;
+  }
+  if (S.step === 3 || kwHere.length) h += `<div class="sec"><h4>In the index under</h4><div class="chips">${kwHere.length ? kwHere.map(k => `<button class="lchip kwc" type="button" data-openkw="${esc(k.id)}">${esc(k.term || 'Untitled')}</button>`).join('') : '<span style="color:var(--muted);font-size:15px">No keyword points here yet.</span>'}</div></div>`;
+  h += `<div class="zfoot">`;
+  if (S.step === 2) h += `<button class="btn" type="button" data-act="pick">Pick on the board</button>`;
+  if (S.step === 1) h += `<button class="btn" type="button" data-act="branch">+ Branch <code>${esc(childId(id, new Set(S.notes.map(x => x.id))))}</code></button><button class="btn light" type="button" data-act="continue">+ Continue <code>${esc(childId(parentOf(id), new Set(S.notes.map(x => x.id))))}</code></button>`;
+  h += `<span class="sp"></span>${modals.length > 1 ? `<button class="btn light" type="button" data-act="back">&larr; Back</button>` : ''}<button class="ghost" type="button" data-act="delnote" style="color:var(--orange)">Delete card</button></div></article>`;
+  return h;
+}
+function kwModal(id) {
+  const k = S.keywords.find(x => x.id === id); if (!k) { modals.pop(); return ''; }
+  const tr = trail(k.entries);
+  const rows = [...tr.entries()].sort((a, b) => a[1].d - b[1].d || cmpId(a[0], b[0]));
+  const label = d => d === 0 ? 'entry' : d === 1 ? '1 step' : d + ' steps';
+  return `<article class="zcard" role="dialog" aria-modal="true" aria-label="Keyword">
+    <div class="hd"><span class="tile" style="width:44px;height:44px;border-radius:12px">${ICON.key}</span><span class="from">Keyword</span><button class="x" type="button" data-act="close" aria-label="Close">&times;</button></div>
+    <input class="kterm" id="kterm" value="${esc(k.term)}" placeholder="Keyword" aria-label="Keyword" ${k.term ? '' : 'data-autofocus'}>
+    <div class="sec"><h4>Entry cards (Luhmann kept these to a few)</h4>
+      <div class="chips">${k.entries.map(e => { const n = note(e); return `<span class="lchip"><button class="open" type="button" data-open="${esc(e)}" style="border:0;background:none;padding:0;display:flex;gap:8px;align-items:center"><code class="zid">${esc(e)}</code>${n ? esc(n.title) : '<em>missing</em>'}</button><button class="rm" type="button" data-rmentry="${esc(e)}" aria-label="Remove entry">&times;</button></span>`; }).join('') || '<span style="color:var(--muted);font-size:15px">None yet. Search below to add one.</span>'}</div>
+      <div class="picker"><input id="entryIn" autocomplete="off" placeholder="Add an entry card: type an address or a word" aria-label="Add entry card"><div class="ac" id="ac"></div></div>
+    </div>
+    <div class="sec"><h4>What we noticed when we saw the connection</h4><textarea class="thought" id="thought" placeholder="Write down the thought the moment it appears…">${esc(k.thought || '')}</textarea></div>
+    <div class="sec"><h4>Trail · where the entry cards lead</h4>
+      ${rows.length ? `<ul class="trail">${rows.map(([i, r]) => `<li style="padding-left:${r.d * 18}px"><span class="d">${label(r.d)}</span>${(() => { const n = note(i); return `<button class="lchip" type="button" data-open="${esc(i)}"><code class="zid">${esc(i)}</code>${n ? esc(n.title) : ''}</button>`; })()}${r.via ? `<span class="via">${r.dir === 'branch' ? 'branch of' : r.dir === '→' ? 'linked from' : 'links to'} ${esc(r.via)}${r.why ? ' · ' + esc(r.why) : ''}</span>` : ''}</li>`).join('')}</ul>` : '<p style="margin:0;color:var(--muted);font-size:15px">Add an entry card to see where it leads.</p>'}
+    </div>
+    <div class="zfoot"><span class="sp"></span><button class="ghost" type="button" data-act="delkw" style="color:var(--orange)">Delete keyword</button><button class="btn" type="button" data-act="close">Done</button></div>
+  </article>`;
+}
+function dialog(title, body, actions) {
+  openModal({type:'html', html:`<article class="zcard dialog" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="hd"><h2 style="margin:0">${esc(title)}</h2><button class="x" type="button" data-act="close" aria-label="Close">&times;</button></div>${body}<div class="zfoot"><span class="sp"></span>${actions}</div></article>`});
+}
+function confirmBox(title, text, label, fn) {
+  confirmFn = fn;
+  dialog(title, `<p style="font-size:17px;margin:0">${esc(text)}</p>`, `<button class="btn light" type="button" data-act="close">Cancel</button><button class="btn orange" type="button" data-act="confirm">${esc(label)}</button>`);
+}
+let confirmFn = null;
+
+/* ---------- autocomplete for addresses ---------- */
+function acMatches(q, exclude) {
+  q = q.trim().toLowerCase().replace(/^→\s*/, ''); if (!q) return [];
+  const all = sorted().filter(n => !exclude.includes(n.id));
+  const exact = all.filter(n => n.id === q), pre = all.filter(n => n.id.startsWith(q) && n.id !== q);
+  const words = all.filter(n => !n.id.startsWith(q) && (n.title + ' ' + n.body).toLowerCase().includes(q));
+  return [...exact, ...pre, ...words].slice(0, 7);
+}
+function showAc(input, exclude) {
+  const ac = $('#ac'); const list = acMatches(input.value, exclude);
+  ac.innerHTML = list.map((n, i) => `<button type="button" data-ac="${esc(n.id)}" class="${i === 0 ? 'act' : ''}"><code class="zid">${esc(n.id)}</code>${esc(n.title)}</button>`).join('');
+  ac.classList.toggle('open', list.length > 0);
+}
+
+/* ---------- mutations ---------- */
+function addLink(from, to, focus = true) {
+  const n = note(from);
+  if (!n || !note(to)) { toast(`There is no card ${to}`); return false; }
+  if (from === to) { toast('A card cannot link to itself'); return false; }
+  n.links = n.links || [];
+  if (n.links.some(l => l.to === to)) { toast(`${from} already links to ${to}`); return false; }
+  n.links.push({to, why:''}); save();
+  toast(`${from} → ${to}`);
+  return true;
+}
+function newNote(parent) {
+  const id = childId(parent, new Set(S.notes.map(n => n.id)));
+  S.notes.push({id, title:'', body:'', tag:'', speaker:'', links:[]}); save();
+  return id;
+}
+function deleteNote(id) {
+  S.notes = S.notes.filter(n => n.id !== id);
+  S.notes.forEach(n => n.links = (n.links || []).filter(l => l.to !== id));
+  S.keywords.forEach(k => k.entries = k.entries.filter(e => e !== id));
+  save();
+}
+function doAtomize(text, title) {
+  S.source = text; S.title = title || S.title || 'Meeting notes';
+  S.notes = atomize(text); S.keywords = []; draft = '';
+  save(); animateIn = true; query = ''; render();
+  toast(`${S.notes.length} cards`);
+}
+function loadExample() {
+  S.title = EXAMPLE.title; S.source = EXAMPLE.source; S.keywords = [];
+  S.notes = EXAMPLE.notes.map(([id, title, body]) => ({id, title, body, tag:'', speaker:'', links:[]}));
+  save(); animateIn = true; query = ''; S.step = 1; closeAll();
+}
+function setStep(n) {
+  if (n < 1 || n > 3) return;
+  S.step = n; pick = null; query = ''; save(); modals = []; renderModal(); render(); window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('button, [data-card], g.n');
+  const menu = $('#menu');
+  if (!e.target.closest('.tools')) { menu.classList.remove('open'); $('#menuBtn').setAttribute('aria-expanded', 'false'); }
+  if (!e.target.closest('.writer, .picker')) $('#ac')?.classList.remove('open');
+  if (e.target === $('#overlay')) { closeModal(); return; }
+  if (!t) return;
+  const d = t.dataset;
+  if (t.id === 'prev') return setStep(S.step - 1);
+  if (t.id === 'next') return setStep(S.step + 1);
+  if (d.step) return setStep(+d.step);
+  if (d.go) return setStep(+d.go);
+  if (t.id === 'menuBtn') { const o = menu.classList.toggle('open'); t.setAttribute('aria-expanded', o); return; }
+  if (t.id === 'srcBtn') return showSource();
+  if (d.menu) { menu.classList.remove('open'); return menuAction(d.menu); }
+  if (d.view) { S.view[S.step] = d.view; save(); return render(); }
+  if (d.card) {
+    if (pick) {
+      const from = pick.from;
+      if (d.card === from) return;
+      pick = null; render();
+      if (addLink(from, d.card)) { openModal({type:'note', id:from}); const w = $(`[data-why="${note(from).links.length - 1}"]`); w && w.focus(); }
+      return;
+    }
+    return openModal({type:'note', id:d.card});
+  }
+  if (d.open) { const cur = modals[modals.length - 1]; if (cur && cur.type === 'note' && cur.id === d.open) return; return openModal({type:'note', id:d.open}); }
+  if (d.openkw) return openModal({type:'kw', id:d.openkw});
+  if (d.kw) return openModal({type:'kw', id:d.kw});
+  if (d.sugg) {
+    const w = d.sugg; const hits = sorted().filter(n => (n.title + ' ' + n.body).toLowerCase().includes(w)).slice(0, 4).map(n => n.id);
+    const k = {id:uid(), term:w, entries:hits, thought:''}; S.keywords.push(k); save(); render(); return openModal({type:'kw', id:k.id});
+  }
+  if (d.ac) {
+    const m = modals[modals.length - 1];
+    if (m.type === 'note') { addLink(m.id, d.ac); renderModal(); $('#linkIn')?.focus(); }
+    else if (m.type === 'kw') { const k = S.keywords.find(x => x.id === m.id); if (!k.entries.includes(d.ac)) k.entries.push(d.ac); save(); renderModal(); $('#entryIn')?.focus(); }
+    return;
+  }
+  if (d.unlink !== undefined) { const m = modals[modals.length - 1]; note(m.id).links.splice(+d.unlink, 1); save(); return renderModal(); }
+  if (d.rmentry) { const m = modals[modals.length - 1]; const k = S.keywords.find(x => x.id === m.id); k.entries = k.entries.filter(x => x !== d.rmentry); save(); return renderModal(); }
+  const a = d.act; if (!a) return;
+  const m = modals[modals.length - 1];
+  switch (a) {
+    case 'close': return closeModal();
+    case 'back': return closeModal();
+    case 'confirm': { const f = confirmFn; confirmFn = null; modals.pop(); f && f(); renderModal(); render(); return; }
+    case 'atomize': { const v = $('#srcText').value; if (!v.trim()) { toast('Paste the meeting notes first'); return; } return doAtomize(v); }
+    case 'example': return loadExample();
+    case 'showsrc': return showSource();
+    case 'newtop': { const id = newNote(null); render(); openModal({type:'note', id}); $('[data-field=title]')?.focus(); return; }
+    case 'branch': { const id = newNote(m.id); modals.pop(); openModal({type:'note', id}); $('[data-field=title]')?.focus(); return; }
+    case 'continue': { const id = newNote(parentOf(m.id)); modals.pop(); openModal({type:'note', id}); $('[data-field=title]')?.focus(); return; }
+    case 'delnote': { const id = m.id; return confirmBox(`Delete card ${id}?`, 'Links and keyword entries that point to it are removed too. Its branches keep their addresses.', 'Delete', () => { deleteNote(id); modals = modals.filter(x => !(x.type === 'note' && x.id === id)); renderModal(); render(); }); }
+    case 'pick': { pick = {from:m.id}; modals = []; renderModal(); render(); return; }
+    case 'cancelpick': { pick = null; return render(); }
+    case 'newkw': { const k = {id:uid(), term:'', entries:[], thought:''}; S.keywords.push(k); save(); render(); return openModal({type:'kw', id:k.id}); }
+    case 'delkw': { const id = m.id; return confirmBox('Delete this keyword?', 'The cards stay; only the index entry goes.', 'Delete', () => { S.keywords = S.keywords.filter(k => k.id !== id); save(); modals = []; renderModal(); render(); }); }
+    case 'copyjson': { navigator.clipboard?.writeText($('#jsonOut').value).then(() => toast('Copied'), () => { $('#jsonOut').select(); toast('Select all and copy'); }); return; }
+    case 'downloadjson': { try { const b = new Blob([JSON.stringify(S, null, 2)], {type:'application/json'}); const u = URL.createObjectURL(b); const l = document.createElement('a'); l.href = u; l.download = 'zettelkasten-board.json'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000); } catch (err) { toast('Download blocked here; use Copy'); } return; }
+    case 'restore': { try { const v = JSON.parse($('#jsonIn').value); if (!Array.isArray(v.notes)) throw 0; S = {...blankState(), ...v}; save(); modals = []; renderModal(); render(); toast('Board restored'); } catch (err) { toast('That is not a board backup'); } return; }
+    case 'reatomize': { const v = $('#srcEdit').value; return confirmBox('Atomize again?', 'This replaces all cards, links and keywords with a fresh split of the notes.', 'Atomize', () => { S.step = 1; modals = []; doAtomize(v); }); }
+  }
+});
+function menuAction(k) {
+  if (k === 'export') dialog('Back up this board', `<p style="margin:0 0 10px;color:var(--muted)">Cards, links and keywords as text. Keep it to restore the board later.</p><textarea id="jsonOut" readonly>${esc(JSON.stringify(S, null, 2))}</textarea>`, `<button class="btn light" type="button" data-act="downloadjson">Download</button><button class="btn" type="button" data-act="copyjson">Copy</button>`);
+  if (k === 'import') dialog('Restore from a backup', `<p style="margin:0 0 10px;color:var(--muted)">Paste a backup, or open the file.</p><textarea id="jsonIn" placeholder="{ … }"></textarea><div class="acts"><span class="btn light file small">Open file<input type="file" accept=".json,application/json" data-act="jsonfile"></span></div>`, `<button class="btn" type="button" data-act="restore">Restore</button>`);
+  if (k === 'example') confirmBox('Load the example?', 'The example uses the intro notes of this presentation. It replaces the current cards, links and keywords.', 'Load example', loadExample);
+  if (k === 'clearlinks') confirmBox('Clear links and keywords?', 'Cards stay as they are, ready for a fresh round of connections.', 'Clear', () => { S.notes.forEach(n => n.links = []); S.keywords = []; save(); render(); });
+  if (k === 'reset') confirmBox('Start over?', 'Removes every card, link and keyword on this device.', 'Start over', () => { S = blankState(); pick = null; save(); render(); });
+}
+function showSource() {
+  if (!S.notes.length) { setStep(1); $('#srcText')?.focus(); return; }
+  dialog(S.title || 'Meeting notes', `<p style="margin:0 0 10px;color:var(--muted)">The original text the cards were split from. Edit it and atomize again to start fresh.</p><textarea id="srcEdit" style="min-height:340px;font:16px/1.5 Arial,sans-serif">${esc(S.source)}</textarea>`, `<button class="btn" type="button" data-act="reatomize">Atomize again</button>`);
+}
+
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'q') { query = t.value; const g = $('#grid'); const list = filtered();
+    if (g) { g.innerHTML = list.map((n, i) => noteCard(n, i, S.step > 1 ? clusters() : {})).join(''); if (S.step === 2 && S.threads) drawThreads(); }
+    const c = $('#count'); if (c) c.textContent = `${list.length} of ${S.notes.length} cards`; return; }
+  if (t.id === 'srcText') { draft = t.value; return; }
+  if (t.dataset.field) { const m = modals[modals.length - 1]; const n = note(m.id); n[t.dataset.field] = t.innerText.replace(/\n$/, ''); save(); return; }
+  if (t.dataset.why !== undefined) { const m = modals[modals.length - 1]; note(m.id).links[+t.dataset.why].why = t.value; save(); return; }
+  if (t.id === 'linkIn') { const m = modals[modals.length - 1]; const n = note(m.id); return showAc(t, [m.id, ...(n.links || []).map(l => l.to)]); }
+  if (t.id === 'entryIn') { const m = modals[modals.length - 1]; const k = S.keywords.find(x => x.id === m.id); return showAc(t, k.entries); }
+  if (t.id === 'kterm') { const m = modals[modals.length - 1]; S.keywords.find(x => x.id === m.id).term = t.value; save(); return; }
+  if (t.id === 'thought') { const m = modals[modals.length - 1]; S.keywords.find(x => x.id === m.id).thought = t.value; save(); return; }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'threads') { S.threads = t.checked; save(); return render(); }
+  if (t.type === 'file' && t.files[0]) {
+    const f = t.files[0]; const r = new FileReader();
+    r.onload = () => {
+      if (t.dataset.act === 'jsonfile') { $('#jsonIn').value = r.result; return; }
+      draft = String(r.result); const ta = $('#srcText'); if (ta) ta.value = draft;
+      S.title = f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
+      toast('Notes loaded. Press Atomize.');
+    };
+    r.readAsText(f);
+  }
+});
+document.addEventListener('keydown', e => {
+  const t = e.target;
+  if ((t.id === 'linkIn' || t.id === 'entryIn') && (e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+    const ac = $('#ac'); const btns = [...ac.querySelectorAll('button')]; let i = btns.findIndex(b => b.classList.contains('act'));
+    if (e.key !== 'Enter') { e.preventDefault(); if (!btns.length) return; btns[i]?.classList.remove('act'); i = (i + (e.key === 'ArrowDown' ? 1 : -1) + btns.length) % btns.length; btns[i].classList.add('act'); btns[i].scrollIntoView({block:'nearest'}); return; }
+    e.preventDefault();
+    const m = modals[modals.length - 1];
+    let ids = btns[i] ? [btns[i].dataset.ac] : [];
+    if (t.id === 'linkIn') {
+      const typed = t.value.replace(/→/g, ' ').split(/[\s,;]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
+      if (typed.length > 1 || (typed.length === 1 && note(typed[0]))) ids = typed;
+      if (!ids.length) return;
+      ids.forEach(id => addLink(m.id, id)); renderModal(); $('#linkIn')?.focus();
+    } else {
+      if (!ids.length) { const v = t.value.trim().toLowerCase(); if (note(v)) ids = [v]; else return; }
+      const k = S.keywords.find(x => x.id === m.id); ids.forEach(id => { if (!k.entries.includes(id)) k.entries.push(id); }); save(); renderModal(); $('#entryIn')?.focus();
+    }
+    return;
+  }
+  if (e.key === 'Escape') { if (modals.length) { e.preventDefault(); return closeModal(); } if (pick) { pick = null; return render(); } }
+  if ((e.key === 'Enter' || e.key === ' ') && t.matches('g.n')) { e.preventDefault(); return t.dispatchEvent(new MouseEvent('click', {bubbles:true})); }
+  const typing = t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName);
+  if (!typing && !modals.length && !e.metaKey && !e.ctrlKey && !e.altKey) {
+    if (e.key === 'ArrowRight') setStep(S.step + 1);
+    if (e.key === 'ArrowLeft') setStep(S.step - 1);
+  }
+});
+document.addEventListener('mouseover', e => {
+  const g = e.target.closest('.map .n'); const map = $('#map'); if (!map) return;
+  if (!g) { if (map.classList.contains('hov')) { map.classList.remove('hov'); map.querySelectorAll('.on').forEach(x => x.classList.remove('on')); } return; }
+  const id = g.dataset.id; map.classList.add('hov'); map.querySelectorAll('.on').forEach(x => x.classList.remove('on'));
+  g.classList.add('on');
+  map.querySelectorAll('.x, .t').forEach(p => { if (p.dataset.a === id || p.dataset.b === id) { p.classList.add('on'); const o = p.dataset.a === id ? p.dataset.b : p.dataset.a; map.querySelector(`.n[data-id="${CSS.escape(o)}"]`)?.classList.add('on'); } });
+});
+const ro = new ResizeObserver(() => { if (S.step === 2 && S.view[2] === 'cards' && S.threads) drawThreads(); });
+ro.observe(document.body);
+if (!S.notes.length && PRESET_SOURCE.trim()) { S.source = PRESET_SOURCE; S.notes = atomize(PRESET_SOURCE); save(); animateIn = true; }
+render();
+}
+</script>
+</body>
+</html>
