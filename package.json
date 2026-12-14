@@ -1,0 +1,19 @@
+{
+  "name": "luhmann-zettelkasten",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Niklas Luhmann and the Zettelkasten: a slide presentation as a static web app",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/arimo": "^5.1.0",
+    "@fontsource/jetbrains-mono": "^5.1.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}
